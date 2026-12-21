@@ -2,6 +2,7 @@ from datetime import datetime, date, time, timedelta
 from zoneinfo import ZoneInfo
 import base64
 from pathlib import Path
+import time
 
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
