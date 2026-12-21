@@ -168,11 +168,9 @@ if not st.session_state.game_started:
 
         st.divider()
         st.subheader("🔐 Antwoorden")
-        c1 = st.columns(1)
-        with c1:
-            music_code = st.text_input("Codewoord muziekpuzzel", value="Kampvuur")
-            gift_answer = st.text_input("Antwoord cadeaupuzzel", value="Cadeau")
-            country = st.text_input("Land van de Kerstman", value="Zuid-Afrika")
+        music_code = st.text_input("Codewoord muziekpuzzel", value="Kampvuur")
+        gift_answer = st.text_input("Antwoord cadeaupuzzel", value="Cadeau")
+        country = st.text_input("Land van de Kerstman", value="Zuid-Afrika")
 
         st.divider()
         st.subheader("🖼️ Achtergronden")
