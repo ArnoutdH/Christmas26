@@ -325,8 +325,7 @@ else:
             """,
             unsafe_allow_html=True,
         )
-        st.balloons()
-        compl=st.button('Klik hier')
+        compl=st.button('Klik hier om de tijd te stoppen')
         if compl:
             st.session_state.phase = "end"
             st.rerun()
@@ -335,6 +334,7 @@ else:
         st.markdown("### EINDE")
         st.markdown('<div class="eyebrow">Resterende speeltijd</div>', unsafe_allow_html=True)
         st.markdown(f'<div class="big-clock">{clock_text(st.session_state.seconds_left)}</div>', unsafe_allow_html=True)
+        st.baloons()        
 
 st.markdown("</div>", unsafe_allow_html=True)
 st.markdown(
