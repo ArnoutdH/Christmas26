@@ -289,7 +289,7 @@ else:
     elif phase == "location":
         st.markdown("### 🌍 BEREIK DE KERSTMAN")
         st.error('De locatie van de Kerstman is onbekend! \n'
-                'Geeft de laatste locatie van de Kerstman op, zodat het contact hersteld kan worden.')
+                'Geef de laatste locatie van de Kerstman op, zodat het contact hersteld kan worden.')
         with st.form("location_form"):
             answer = st.text_input("In welk land bevindt de Kerstman zich op het moment van de stroomstoring?")
             submitted = st.form_submit_button("ZOEK CONTACT", use_container_width=True)
@@ -313,7 +313,7 @@ else:
                     De verbinding met de Kerstman is hersteld.
                 </div>
                 <p style="color:#d6e5d7;">
-                    De Kerstman kan zijn bezoeken voortzetten zodat de kerstgedachte blijft leven! \n
+                    De Kerstman kan zijn bezoeken voortzetten zodat de kerstgedachte blijft leven!
                     Hiermee zijn toekomstige stroomstoringen in het magische Kerstdorp voorlopig voorkomen.
                 </p>
                 <div style="font-size:2.8rem;margin-top:1.5rem;">❄️ ⭐ ❄️</div>
