@@ -279,7 +279,7 @@ else:
             submitted = st.form_submit_button("KRIJG TOEGANG TOT DE KERSTCOMPUTER", use_container_width=True)
         if submitted:
             if answer.strip().casefold() == st.session_state.gift_answer.casefold():
-                st.succes("Gelukt! Jullie hebben toegang.")
+                st.success("Gelukt! Jullie hebben toegang.")
                 st.session_state.phase = "location"
                 st.rerun()
             else:
