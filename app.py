@@ -35,6 +35,7 @@ DEFAULTS = {
     "gift_answer": "Cadeau",
     "santa_country": "Zuid-Afrika",
     "backgrounds": {},
+    "balloons_started": False
 }
 
 for key, value in DEFAULTS.items():
@@ -287,7 +288,7 @@ else:
                 
     elif phase == "location":
         st.markdown("### 🌍 BEREIK DE KERSTMAN")
-        st.error('De locatie van de Kerstman is onbekend!'
+        st.error('De locatie van de Kerstman is onbekend! \n'
                 'Geeft de laatste locatie van de Kerstman op, zodat het contact hersteld kan worden.')
         with st.form("location_form"):
             answer = st.text_input("In welk land bevindt de Kerstman zich op het moment van de stroomstoring?")
@@ -312,7 +313,7 @@ else:
                     De verbinding met de Kerstman is hersteld.
                 </div>
                 <p style="color:#d6e5d7;">
-                    De Kerstman kan zijn bezoeken voortzetten zodat de kerstgedachte blijft leven!
+                    De Kerstman kan zijn bezoeken voortzetten zodat de kerstgedachte blijft leven! \n
                     Hiermee zijn toekomstige stroomstoringen in het magische Kerstdorp voorlopig voorkomen.
                 </p>
                 <div style="font-size:2.8rem;margin-top:1.5rem;">❄️ ⭐ ❄️</div>
@@ -320,7 +321,11 @@ else:
             """,
             unsafe_allow_html=True,
         )
-        st.balloons()
+        if not st.session_state.balloons_started:
+            st.balloons()
+            st.session_state.balloons_started = True
+            time.sleep(10)
+            st.rerun()
 
 st.markdown("</div>", unsafe_allow_html=True)
 st.markdown(
