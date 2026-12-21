@@ -23,6 +23,7 @@ PHASE_NAMES = {
     "verification": "Two-Step verification",
     "location": "Reaching Santa",
     "saved": "Christmas saved!",
+    "end": "The end"
 }
 
 DEFAULTS = {
@@ -36,7 +37,7 @@ DEFAULTS = {
     "gift_answer": "Cadeau",
     "santa_country": "Zuid-Afrika",
     "backgrounds": {},
-    "balloons_started": False
+    "seconds_left": 0
 }
 
 for key, value in DEFAULTS.items():
@@ -185,6 +186,7 @@ if not st.session_state.game_started:
             ("verification", "Two-Step verification"),
             ("location", "Reaching Santa"),
             ("saved", "Christmas saved!"),
+            ("end","The end")
         ]    
         for phase_key, phase_label in background_phases:
             uploaded = st.file_uploader(
@@ -303,6 +305,7 @@ else:
                 st.error("Geen contact met de Kerstman mogelijk.")
 
     elif phase == "saved":
+        st.session_state.seconds_left=seconds_left
         st.markdown(
             """
             <div style="text-align:center; padding: 2.5rem 0 3rem 0;">
@@ -322,11 +325,16 @@ else:
             """,
             unsafe_allow_html=True,
         )
-        if not st.session_state.balloons_started:
-            st.balloons()
-            time_module.sleep(10)
-            st.session_state.balloons_started = True
+        st.balloons()
+        compl=st.button('Klik hier')
+        if compl:
+            st.session_state.phase = "end"
             st.rerun()
+        
+    elif phase == "end":
+        st.markdown("### EINDE")
+        st.markdown('<div class="eyebrow">Resterende speeltijd</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="big-clock">{clock_text(st.session_state.seconds_left)}</div>', unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
 st.markdown(
