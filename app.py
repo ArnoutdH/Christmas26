@@ -324,9 +324,10 @@ else:
         )
         st.balloons()
 
-    st.markdown("</div>", unsafe_allow_html=True)
-    st.markdown(
-        f"<p style='text-align:center;color:#b5c5b8;font-size:.78rem;margin-top:1rem;'>"
-        f"KERST SUPERCOMPUTER • {PHASE_NAMES[st.session_state.phase].upper()} • "
-        unsafe_allow_html=True,
-    )
+st.markdown("</div>", unsafe_allow_html=True)
+st.markdown(
+    f"<p style='text-align:center;color:#b5c5b8;font-size:.78rem;margin-top:1rem;'>"
+    f"KERST SUPERCOMPUTER • {PHASE_NAMES[st.session_state.phase].upper()} • "
+    f"</p>",
+    unsafe_allow_html=True,
+)
