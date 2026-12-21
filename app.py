@@ -15,11 +15,10 @@ st.set_page_config(
 )
 
 PHASE_NAMES = {
-    "setup": "Systeemconfiguratie",
+    "setup": "Spelsettings",
     "offline": "Systeem offline",
-    "power": "Stroom herstellen",
-    "reboot_wait": "Systeem reboot",
-    "music": "Muziekpuzzel",
+    "reboot_wait": "System reboot",
+    "music": "step1",
     "communication": "Communicatie met de hoofdelf",
     "location": "Locatie Kerstman",
     "verification": "Tweestapsverificatie",
@@ -257,121 +256,87 @@ else:
 
     header_left, header_right = st.columns([2.2, 1])
     with header_left:
-        st.markdown('<div class="eyebrow">Noordpool • Centrale besturing</div>', unsafe_allow_html=True)
+        st.markdown('<div class="eyebrow">Noordpool • Situation room</div>', unsafe_allow_html=True)
         st.markdown(f'<div class="phase-title">{PHASE_NAMES[phase]}</div>', unsafe_allow_html=True)
-        st.markdown('<p class="muted">KERSTDORP SECURITY &amp; COMMUNICATION SYSTEM</p>', unsafe_allow_html=True)
+        st.markdown('<p class="muted">KERSTDORP SECURITY &amp; COMMUNICATIONS SYSTEM</p>', unsafe_allow_html=True)
     with header_right:
         st.markdown('<div class="eyebrow">Resterende speeltijd</div>', unsafe_allow_html=True)
         st.markdown(f'<div class="big-clock">{clock_text(seconds_left)}</div>', unsafe_allow_html=True)
-        st.caption(f"Lokale systeemtijd: {now.strftime('%H:%M:%S')}")
+        st.caption(f"Huidige tijd: {now.strftime('%H:%M:%S')}")
 
     st.divider()
 
     if seconds_left == 0 and phase != "saved":
         st.error("⏰ DE SPEELTIJD IS VERSTREKEN")
-        st.write("Het systeem heeft de deadline bereikt.")
 
     if phase == "offline":
         st.markdown("### ⚠️ NOODMELDING")
-        st.error(
-            "Verbinding met de Noordpool verbroken. De elektriciteit in het Kerstdorp "
-            "is uitgevallen. Herstel de stroom om het systeem te activeren."
-        )
-        st.write(st.session_state.get("message", ""))
-        st.markdown("#### Voer de stroomcode in")
-        with st.form("power_form"):
-            answer = st.text_input("Meterkastcode", label_visibility="collapsed")
-            submitted = st.form_submit_button("HERSTEL STROOM", use_container_width=True)
+        st.error("De verbinding met de Noordpool is verbroken en de elektriciteit in het Kerstdorp is uitgevallen.")
+        submitted = st.button('Klik hier om de stroom te herstellen!')
         if submitted:
-            if answer.strip().casefold() == st.session_state.power_code.casefold():
-                if now_local() >= st.session_state.reboot_end_at:
-                    st.error(
-                        "SYNCHRONISATIEFOUT: het geplande einde van de reboot is al voorbij. "
-                        "De externe muziekstart kan niet meer gelijklopen."
-                    )
-                else:
-                    st.session_state.phase = "reboot_wait"
-                    st.success("Stroomtoevoer hersteld. Systeemreboot gestart.")
-                    st.rerun()
-            else:
-                st.error("Code onjuist. Controleer de meterkastpuzzel en probeer opnieuw.")
+            if now_local() >= st.session_state.reboot_end_at:
+                st.session_state.reboot_end_at = now_local() + timedelta(minutes=1)
+            st.session_state.phase = "reboot_wait"
+            st.success("Systeemreboot gestart.")
+            st.rerun()
 
     elif phase == "reboot_wait":
         target = st.session_state.reboot_end_at
-        seconds_to_reboot_end = max(0, int((target - now_local()).total_seconds()))
+        now = now_local()
+        seconds_to_reboot_end = max(0, int((target - now).total_seconds()))
+        
         st.markdown("### ⚡ STROOM HERSTELD")
-        st.success("De hoofdcomputer ontvangt weer stroom.")
-        st.markdown("### Systeem wordt opnieuw opgestart…")
-        st.markdown(
-            f'<div class="eyebrow">Muziekmodule wordt vrijgegeven om</div>'
-            f'<div class="big-clock">{target.strftime("%H:%M:%S")}</div>',
-            unsafe_allow_html=True,
-        )
+        st.success("Systeem wordt nu opnieuw opgestart…")
         st.progress(
             min(1.0, max(0.0, 1 - seconds_to_reboot_end / max(
                 1, (target - st.session_state.started_at).total_seconds()
-            ))),
-            text=f"Reboot voltooid over {clock_text(seconds_to_reboot_end)}",
-        )
-        st.info(
-            "Wacht op de synchronisatie. Op het ingestelde tijdstip start de externe "
-            "muziekwekker en verschijnt automatisch het invoerveld."
-        )
-
+            ))))
+        if now >= target:
+            st.session_state.phase = "music"
+            st.rerun()
+        
     elif phase == "music":
         st.markdown("### 🎵 AUDIO-IDENTIFICATIE")
-        st.success("Reboot voltooid. Muziekmodule online.")
-        st.write("Luister naar de muziek en voer het gevonden codewoord in.")
+        st.success("Reboot voltooid. Voltooi de eerste verificatiestap.")
         with st.form("music_form"):
-            answer = st.text_input("Codewoord")
+            answer = st.text_input("Vul het codewoord in:")
             submitted = st.form_submit_button("VERSTUUR CODEWOORD", use_container_width=True)
         if submitted:
             if answer.strip().casefold() == st.session_state.music_code.casefold():
                 st.session_state.phase = "communication"
-                st.success("Codewoord geaccepteerd. Communicatiemodule vrijgegeven.")
+                st.success("Codewoord is geverifieerd.")
                 st.rerun()
             else:
                 st.error("Codewoord niet herkend. Probeer het opnieuw.")
-
-    elif phase == "communication":
-        st.markdown("### 📡 COMMUNICATIE MET DE HOOFDELF")
-        st.success("De muziekmodule is ontgrendeld.")
-        st.write(
-            "Gebruik de morsecode, landcodes, wereldkaart en voicemail om de hoofdelf "
-            "te vinden. Zodra jullie de voicemail hebben afgeluisterd, kunnen jullie verder."
-        )
-        if st.button("📞 VOICEMAIL AFGELUISTERD – VERDER", use_container_width=True):
-            st.session_state.phase = "location"
-            st.rerun()
-
-    elif phase == "location":
-        st.markdown("### 🌍 LOCATIEVERIFICATIE KERSTMAN")
-        st.write("Gebruik de routepuzzel en de lichtschaduwpuzzel om de laatste locatie te bepalen.")
-        with st.form("location_form"):
-            answer = st.text_input("In welk land bevindt de Kerstman zich?")
-            submitted = st.form_submit_button("CONTROLEER LOCATIE", use_container_width=True)
-        if submitted:
-            if answer.strip().casefold() == st.session_state.santa_country.casefold():
-                st.session_state.location_confirmed = True
-                st.session_state.phase = "verification"
-                st.success("Locatie bevestigd.")
-                st.rerun()
-            else:
-                st.error("Locatie niet herkend. Controleer de routepuzzel opnieuw.")
-
+    
     elif phase == "verification":
-        st.markdown("### 🔐 TWEE STAPPEN VERIFICATIE")
-        st.success("De locatie van de Kerstman is bevestigd.")
-        st.write("Los de cadeaupuzzel op en voer het antwoord in om de verbinding definitief te herstellen.")
+        st.markdown("### 🔐 CADEAU - IDENTIFICATIE")
+        st.info("Voltooi ook de tweede verificatiestap.")
         with st.form("verification_form"):
-            answer = st.text_input("Antwoord op de cryptische cadeauomschrijving")
-            submitted = st.form_submit_button("HERSTEL VERBINDING", use_container_width=True)
+            answer = st.text_input("Vul het codewoord in:")
+            submitted = st.form_submit_button("KRIJG TOEGANG TOT DE KERSTCOMPUTER", use_container_width=True)
         if submitted:
             if answer.strip().casefold() == st.session_state.gift_answer.casefold():
-                st.session_state.phase = "saved"
+                st.succes("Gelukt! Jullie hebben toegang.")
+                st.session_state.phase = "location"
                 st.rerun()
             else:
                 st.error("Verificatie mislukt. Het antwoord is niet juist.")
+                
+    elif phase == "location":
+        st.markdown("### 🌍 BEREIK DE KERSTMAN")
+        st.error('De locatie van de Kerstman is onbekend!'
+                'Geeft de laatste locatie van de Kerstman op, zodat het contact hersteld kan worden.')
+        with st.form("location_form"):
+            answer = st.text_input("In welk land bevindt de Kerstman zich op het moment van de stroomstoring?")
+            submitted = st.form_submit_button("ZOEK CONTACT", use_container_width=True)
+        if submitted:
+            if answer.strip().casefold() == st.session_state.santa_country.casefold():
+                st.session_state.phase = "saved"
+                st.success("De locatie van de Kerstman is bevestigd!")
+                st.rerun()
+            else:
+                st.error("Geen contact met de Kerstman vastgesteld.")
 
     elif phase == "saved":
         st.markdown(
@@ -385,8 +350,8 @@ else:
                     De verbinding met de Kerstman is hersteld.
                 </div>
                 <p style="color:#d6e5d7;">
-                    Het licht is terug in het Kerstdorp. Maar belangrijker:
-                    de kerstgedachte leeft weer!
+                    De Kerstman kan zijn bezoeken voortzetten zodat de kerstgedachte blijft leven!
+                    Hiermee zijn toekomstige stroomstoringen in het magische Kerstdorp voorlopig voorkomen.
                 </p>
                 <div style="font-size:2.8rem;margin-top:1.5rem;">❄️ ⭐ ❄️</div>
             </div>
@@ -398,7 +363,6 @@ else:
     st.markdown("</div>", unsafe_allow_html=True)
     st.markdown(
         f"<p style='text-align:center;color:#b5c5b8;font-size:.78rem;margin-top:1rem;'>"
-        f"KERSTDORP CONTROL • {PHASE_NAMES[st.session_state.phase].upper()} • "
-        f"{now_local().strftime('%H:%M:%S')} • EUROPE/AMSTERDAM</p>",
+        f"KERST SUPERCOMPUTER • {PHASE_NAMES[st.session_state.phase].upper()} • "
         unsafe_allow_html=True,
     )
