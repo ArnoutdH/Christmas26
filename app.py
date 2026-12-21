@@ -7,7 +7,6 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 TZ = ZoneInfo("Europe/Amsterdam")
-
 st.set_page_config(
     page_title="Kerst Control Room",
     page_icon="🎄",
@@ -37,7 +36,7 @@ DEFAULTS = {
     "power_code": "379",
     "music_code": "kampvuur",
     "gift_answer": "cadeau",
-    "santa_country": "Finland",
+    "santa_country": "Zuid-Afrika",
     "backgrounds": {},
     "message": (
         "WAARSCHUWING: verbinding met de Noordpool verbroken. "
@@ -51,11 +50,9 @@ for key, value in DEFAULTS.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
-
 def now_local():
     return datetime.now(TZ)
-
-
+    
 def image_to_data_uri(uploaded_file):
     if uploaded_file is None:
         return None
@@ -69,21 +66,17 @@ def image_to_data_uri(uploaded_file):
     encoded = base64.b64encode(uploaded_file.getvalue()).decode("ascii")
     return f"data:{mime};base64,{encoded}"
 
-
 def set_phase(phase):
     st.session_state.phase = phase
-
 
 def remaining_seconds():
     if not st.session_state.game_started:
         return int(st.session_state.duration_minutes * 60)
     return max(0, int((st.session_state.deadline_at - now_local()).total_seconds()))
 
-
 def clock_text(seconds):
     minutes, seconds = divmod(max(0, int(seconds)), 60)
     return f"{minutes:02d}:{seconds:02d}"
-
 
 def inject_styles():
     bg = st.session_state.backgrounds.get(st.session_state.phase)
@@ -132,7 +125,6 @@ def inject_styles():
         unsafe_allow_html=True,
     )
 
-
 def start_game(reboot_end_time, duration, power_code, music_code, gift_answer, country):
     now = now_local()
     target = datetime.combine(now.date(), reboot_end_time).replace(tzinfo=TZ)
@@ -155,7 +147,6 @@ def start_game(reboot_end_time, duration, power_code, music_code, gift_answer, c
     st.session_state.gift_answer = gift_answer.strip()
     st.session_state.santa_country = country.strip()
     return True, ""
-
 
 # Refresh once per second so the countdown and fixed reboot time stay live.
 st_autorefresh(interval=1000, key="refresh_clock")
@@ -204,7 +195,7 @@ if not st.session_state.game_started:
             music_code = st.text_input("Codewoord muziekpuzzel", value="kampvuur")
         with c2:
             gift_answer = st.text_input("Antwoord cadeaupuzzel", value="cadeau")
-            country = st.text_input("Land van de Kerstman", value="Finland")
+            country = st.text_input("Land van de Kerstman", value="Zuid-Afrika")
 
         st.divider()
         st.subheader("🖼️ Achtergronden")
