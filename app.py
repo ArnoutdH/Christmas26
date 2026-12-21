@@ -305,7 +305,7 @@ else:
                 st.error("Geen contact met de Kerstman mogelijk.")
 
     elif phase == "saved":
-        st.session_state.seconds_left=seconds_left
+        st.session_state.seconds_left=remaining_seconds()
         st.markdown(
             """
             <div style="text-align:center; padding: 2.5rem 0 3rem 0;">
