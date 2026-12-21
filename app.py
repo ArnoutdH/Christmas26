@@ -2,7 +2,7 @@ from datetime import datetime, date, time, timedelta
 from zoneinfo import ZoneInfo
 import base64
 from pathlib import Path
-import time
+import time as time_module
 
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
@@ -324,7 +324,7 @@ else:
         )
         if not st.session_state.balloons_started:
             st.balloons()
-            time.sleep(10)
+            time_module.sleep(10)
             st.session_state.balloons_started = True
             st.rerun()
 
