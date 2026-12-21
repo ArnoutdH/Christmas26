@@ -170,7 +170,7 @@ if not st.session_state.game_started:
         st.divider()
         st.subheader("🔐 Antwoorden")
         music_code = st.text_input("Codewoord muziekpuzzel", value="Kampvuur")
-        gift_answer = st.text_input("Antwoord cadeaupuzzel", value="Cadeau")
+        gift_answer = st.text_input("Antwoord boekenpuzzel", value="Cadeau")
         country = st.text_input("Land van de Kerstman", value="Zuid-Afrika")
 
         st.divider()
@@ -273,7 +273,7 @@ else:
                 st.error("Codewoord niet herkend. Probeer het opnieuw.")
     
     elif phase == "verification":
-        st.markdown("### 🔐 CADEAU - IDENTIFICATIE")
+        st.markdown("### 🔐 IDENTIFICATIE")
         st.info("Voltooi ook de tweede verificatiestap.")
         with st.form("verification_form"):
             answer = st.text_input("Vul het codewoord in:")
@@ -323,8 +323,8 @@ else:
         )
         if not st.session_state.balloons_started:
             st.balloons()
-            st.session_state.balloons_started = True
             time.sleep(10)
+            st.session_state.balloons_started = True
             st.rerun()
 
 st.markdown("</div>", unsafe_allow_html=True)
