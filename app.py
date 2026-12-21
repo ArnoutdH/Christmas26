@@ -15,14 +15,13 @@ st.set_page_config(
 )
 
 PHASE_NAMES = {
-    "setup": "Spelsettings",
-    "offline": "Systeem offline",
-    "reboot_wait": "System reboot",
-    "music": "step1",
-    "communication": "Communicatie met de hoofdelf",
-    "location": "Locatie Kerstman",
-    "verification": "Tweestapsverificatie",
-    "saved": "Kerst gered!",
+    "setup": "Game settings",
+    "offline": "System offline",
+    "reboot_wait": "System rebooting",
+    "music": "Voice verification",
+    "verification": "Two-Step verification",
+    "location": "Reaching Santa",
+    "saved": "Christmas saved!",
 }
 
 DEFAULTS = {
@@ -32,17 +31,10 @@ DEFAULTS = {
     "deadline_at": None,
     "reboot_end_at": None,
     "duration_minutes": 60,
-    "power_code": "379",
-    "music_code": "kampvuur",
-    "gift_answer": "cadeau",
+    "music_code": "Kampvuur",
+    "gift_answer": "Cadeau",
     "santa_country": "Zuid-Afrika",
     "backgrounds": {},
-    "message": (
-        "WAARSCHUWING: verbinding met de Noordpool verbroken. "
-        "Herstel de stroom om het systeem te activeren."
-    ),
-    "music_unlocked": False,
-    "location_confirmed": False,
 }
 
 for key, value in DEFAULTS.items():
@@ -64,9 +56,6 @@ def image_to_data_uri(uploaded_file):
     }.get(suffix, "image/jpeg")
     encoded = base64.b64encode(uploaded_file.getvalue()).decode("ascii")
     return f"data:{mime};base64,{encoded}"
-
-def set_phase(phase):
-    st.session_state.phase = phase
 
 def remaining_seconds():
     if not st.session_state.game_started:
@@ -124,7 +113,7 @@ def inject_styles():
         unsafe_allow_html=True,
     )
 
-def start_game(reboot_end_time, duration, power_code, music_code, gift_answer, country):
+def start_game(reboot_end_time, duration, music_code, gift_answer, country):
     now = now_local()
     target = datetime.combine(now.date(), reboot_end_time).replace(tzinfo=TZ)
 
@@ -141,7 +130,6 @@ def start_game(reboot_end_time, duration, power_code, music_code, gift_answer, c
     st.session_state.reboot_end_at = target
     st.session_state.deadline_at = now + timedelta(minutes=int(duration))
     st.session_state.duration_minutes = int(duration)
-    st.session_state.power_code = power_code.strip()
     st.session_state.music_code = music_code.strip()
     st.session_state.gift_answer = gift_answer.strip()
     st.session_state.santa_country = country.strip()
@@ -156,15 +144,12 @@ inject_styles()
 # -------------------- INITIAL CONFIGURATION --------------------
 if not st.session_state.game_started:
     st.markdown('<div class="screen-panel">', unsafe_allow_html=True)
-    st.markdown('<div class="eyebrow">Noordpool • Centrale besturing</div>', unsafe_allow_html=True)
-    st.title("🎄 Kerst Control Room")
-    st.markdown(
-        "Configureer het systeem vóór de spelers beginnen. "
-        "Na het starten verdwijnt dit instellingenmenu en verloopt het spel zelfstandig."
-    )
+    st.markdown('<div class="eyebrow">Noordpool • Situation room</div>', unsafe_allow_html=True)
+    st.title("🎄 Kerst Controlekamer")
+    st.markdown("Configureer het spel vóór de spelers beginnen. ")
 
     with st.form("initial_setup"):
-        st.subheader("⏰ Tijdinstellingen")
+        st.subheader("⏰ Tijdsinstellingen")
         c1, c2 = st.columns(2)
         with c1:
             duration = st.number_input(
@@ -174,26 +159,19 @@ if not st.session_state.game_started:
         with c2:
             reboot_end_time = st.time_input(
                 "Vast tijdstip waarop de reboot eindigt",
-                value=time(20, 17),
+                value=time(00, 00),
                 help=(
                     "Op dit kloktijdstip verschijnt automatisch het muziekantwoordveld. "
                     "Laat de externe wekker op exact hetzelfde tijdstip starten."
                 ),
             )
 
-        st.info(
-            "Voorbeeld: start om 20:00 en stel het einde van de reboot in op 20:17. "
-            "De stroompuzzel moet vóór 20:17 zijn opgelost. De countdown loopt ondertussen door."
-        )
-
         st.divider()
         st.subheader("🔐 Antwoorden")
-        c1, c2 = st.columns(2)
+        c1 = st.columns(1)
         with c1:
-            power_code = st.text_input("Code stroomherstel", value="379")
-            music_code = st.text_input("Codewoord muziekpuzzel", value="kampvuur")
-        with c2:
-            gift_answer = st.text_input("Antwoord cadeaupuzzel", value="cadeau")
+            music_code = st.text_input("Codewoord muziekpuzzel", value="Kampvuur")
+            gift_answer = st.text_input("Antwoord cadeaupuzzel", value="Cadeau")
             country = st.text_input("Land van de Kerstman", value="Zuid-Afrika")
 
         st.divider()
@@ -201,15 +179,13 @@ if not st.session_state.game_started:
         st.caption("Upload optioneel een achtergrond per fase. Afbeeldingen worden schermvullend getoond.")
         background_uploads = {}
         background_phases = [
-            ("offline", "Systeem offline"),
-            ("power", "Stroom herstellen"),
-            ("reboot_wait", "Reboot"),
-            ("music", "Muziekpuzzel"),
-            ("communication", "Communicatie hoofdelf"),
-            ("location", "Locatie Kerstman"),
-            ("verification", "Tweestapsverificatie"),
-            ("saved", "Kerst gered"),
-        ]
+            ("offline", "System offline"),
+            ("reboot_wait", "System rebooting"),
+            ("music", "Voice verification"),
+            ("verification", "Two-Step verification"),
+            ("location", "Reaching Santa"),
+            ("saved", "Christmas saved!"),
+        ]    
         for phase_key, phase_label in background_phases:
             uploaded = st.file_uploader(
                 phase_label,
@@ -227,9 +203,7 @@ if not st.session_state.game_started:
         )
 
     if submitted:
-        ok, error = start_game(
-            reboot_end_time, duration, power_code, music_code, gift_answer, country
-        )
+        ok, error = start_game(reboot_end_time, duration, music_code, gift_answer, country)
         if ok:
             st.session_state.backgrounds = background_uploads
             st.rerun()
@@ -244,16 +218,8 @@ else:
     now = now_local()
     phase = st.session_state.phase
     seconds_left = remaining_seconds()
-
-    # Fixed-time transition: reboot ends at the configured clock time.
-    if phase == "reboot_wait" and now >= st.session_state.reboot_end_at:
-        st.session_state.phase = "music"
-        phase = "music"
-
-    # If the power puzzle is solved after the fixed reboot end time,
-    # do not silently start the music puzzle out of sync.
+    
     st.markdown('<div class="screen-panel">', unsafe_allow_html=True)
-
     header_left, header_right = st.columns([2.2, 1])
     with header_left:
         st.markdown('<div class="eyebrow">Noordpool • Situation room</div>', unsafe_allow_html=True)
@@ -263,7 +229,6 @@ else:
         st.markdown('<div class="eyebrow">Resterende speeltijd</div>', unsafe_allow_html=True)
         st.markdown(f'<div class="big-clock">{clock_text(seconds_left)}</div>', unsafe_allow_html=True)
         st.caption(f"Huidige tijd: {now.strftime('%H:%M:%S')}")
-
     st.divider()
 
     if seconds_left == 0 and phase != "saved":
@@ -282,8 +247,7 @@ else:
 
     elif phase == "reboot_wait":
         target = st.session_state.reboot_end_at
-        now = now_local()
-        seconds_to_reboot_end = max(0, int((target - now).total_seconds()))
+        seconds_to_reboot_end = max(0, int((target - now_local()).total_seconds()))
         
         st.markdown("### ⚡ STROOM HERSTELD")
         st.success("Systeem wordt nu opnieuw opgestart…")
@@ -291,7 +255,7 @@ else:
             min(1.0, max(0.0, 1 - seconds_to_reboot_end / max(
                 1, (target - st.session_state.started_at).total_seconds()
             ))))
-        if now >= target:
+        if now_local() >= target:
             st.session_state.phase = "music"
             st.rerun()
         
@@ -303,7 +267,7 @@ else:
             submitted = st.form_submit_button("VERSTUUR CODEWOORD", use_container_width=True)
         if submitted:
             if answer.strip().casefold() == st.session_state.music_code.casefold():
-                st.session_state.phase = "communication"
+                st.session_state.phase = "verification"
                 st.success("Codewoord is geverifieerd.")
                 st.rerun()
             else:
@@ -336,7 +300,7 @@ else:
                 st.success("De locatie van de Kerstman is bevestigd!")
                 st.rerun()
             else:
-                st.error("Geen contact met de Kerstman vastgesteld.")
+                st.error("Geen contact met de Kerstman mogelijk.")
 
     elif phase == "saved":
         st.markdown(
