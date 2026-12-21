@@ -8,7 +8,7 @@ from streamlit_autorefresh import st_autorefresh
 
 TZ = ZoneInfo("Europe/Amsterdam")
 st.set_page_config(
-    page_title="Kerst Control Room",
+    page_title="XMAS Situation Room",
     page_icon="🎄",
     layout="wide",
     initial_sidebar_state="collapsed",
