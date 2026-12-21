@@ -334,7 +334,7 @@ else:
         st.markdown("### EINDE")
         st.markdown('<div class="eyebrow">Resterende speeltijd</div>', unsafe_allow_html=True)
         st.markdown(f'<div class="big-clock">{clock_text(st.session_state.seconds_left)}</div>', unsafe_allow_html=True)
-        st.baloons()        
+        st.balloons()        
 
 st.markdown("</div>", unsafe_allow_html=True)
 st.markdown(
